@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Skills Matrix | Switch Direction</title>
+<meta name="description" content="Free employee skills matrix from Switch Direction. Score your team against the skills that matter, set targets and plan development.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#731F7B; --navy2:#D92940; --ink:#2a1f2d; --muted:#6b5f6e; --line:#e6dfe8;
+    --bg:#F6F3F7; --card:#fff; --input:#FFFBEA;
+    --l1:#F28B82; --l2:#FBC774; --l3:#8BD39A; --l4:#9FD5F5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:14px;color:var(--ink);background:var(--bg)}
+  .sd-stripe{display:flex;height:6px}.sd-stripe span{flex:1}
+  .sd-top{background:#fff;border-bottom:1px solid var(--line)}
+  .sd-top-in{padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .sd-top img{height:56px;width:auto;display:block}
+  .sd-top a.cta{background:#D92940;color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;text-decoration:none;font-size:14px}
+  .sd-top .tel{color:var(--ink);text-decoration:none;font-weight:600;margin-right:12px}
+  .sd-foot{background:#731F7B;color:#fff;padding:26px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+  .sd-foot h2{color:#fff;font-family:'Fraunces',Georgia,serif;font-size:22px;margin:0 0 4px}
+  .sd-foot p{margin:0;opacity:.92;max-width:620px}
+  .sd-foot a{background:#fff;color:#731F7B;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;white-space:nowrap}
+  @media (max-width:640px){.sd-top img{height:44px}.sd-top .tel{display:none}}
+  header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:22px;margin:0;font-weight:700;font-family:'Fraunces',Georgia,serif}
+  header .sub{opacity:.8;font-size:13px}
+  header .tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  button,.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+  button:hover,.btn:hover{border-color:var(--navy2)}
+  header button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+  header button:hover{background:rgba(255,255,255,.22);border-color:#fff}
+  button.primary{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+  button.danger{color:#b3261e}
+  nav{display:flex;gap:4px;padding:10px 24px 0;background:#e6eaf2;overflow-x:auto;border-bottom:1px solid var(--line)}
+  nav button{border-radius:6px 6px 0 0;border-bottom:none;background:#f7f8fb;white-space:nowrap}
+  nav button.active{background:var(--card);font-weight:700;border-color:var(--line);box-shadow:0 -2px 0 var(--navy2) inset}
+  nav .add{background:transparent;border-style:dashed}
+  main{padding:20px 24px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 12px;color:var(--navy);font-family:'Fraunces',Georgia,serif}
+  h3{font-size:14px;margin:0 0 10px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+  .hint{color:var(--muted);font-size:12.5px;margin:4px 0 12px}
+  .grid-top{display:grid;grid-template-columns:minmax(280px,1.2fr) minmax(220px,1fr) minmax(220px,1fr);gap:18px}
+  @media (max-width:900px){.grid-top{grid-template-columns:1fr}}
+  .details label{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:13px}
+  input[type=text],input[type=date],textarea,select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:6px 8px;background:var(--input);width:100%;color:var(--ink)}
+  textarea{resize:vertical;min-height:32px}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:5px;margin-bottom:4px;font-size:13px;font-weight:700;border:1px solid var(--line)}
+  .stat span:last-child{font-size:15px}
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:1100px}
+  th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:middle}
+  th{background:var(--navy);color:#fff;font-size:12px;text-align:center;position:sticky;top:0}
+  th.lvl{color:var(--ink)}
+  td.c{text-align:center}
+  td.lvlcell{width:105px;text-align:center;cursor:pointer;font-size:18px;user-select:none;transition:filter .1s}
+  td.lvlcell:hover{outline:2px solid var(--navy2);outline-offset:-2px}
+  td.score{font-weight:700;text-align:center;width:70px}
+  .cat-row td{background:#eef1f7;font-weight:700;color:var(--navy);font-size:12.5px}
+  .pill{display:inline-block;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  .legend span{padding:5px 10px;border-radius:5px;font-size:12px;font-weight:700}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .setup-tbl input,.setup-tbl textarea{background:var(--input)}
+  .setup-tbl td{padding:4px}
+  .muted{color:var(--muted)}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .team td.sc{text-align:center;font-weight:700;width:90px}
+  .toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:6px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media print{
+    header .tools,nav,.row-actions,.no-print,.sd-top,.sd-stripe,.sd-foot{display:none!important}
+    body{background:#fff}
+    main{padding:0}
+    .card{border:none;padding:0}
+    table{min-width:0;font-size:10px}
+    th{position:static}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{size:A4 landscape;margin:10mm}
+  }
+</style>
+</head>
+<body>
+<div class="sd-stripe"><span style="background:#731F7B"></span><span style="background:#D92940"></span><span style="background:#2297D7"></span><span style="background:#97C141"></span></div>
+<div class="sd-top"><div class="sd-top-in"><a href="https://switchdirection.co.uk/"><img src="https://switchdirection.co.uk/wp-content/uploads/2026/02/New-Switch-Direction-Logo.png" alt="Switch Direction – training centred on you"></a><div><a class="tel" href="tel:01473924242">01473 924242</a><a class="cta" href="https://switchdirection.co.uk/contact/">Book a free call</a></div></div></div>
+<header>
+  <div>
+    <h1 id="hdrTitle">Employee Skills Matrix</h1>
+    <div class="sub" id="hdrSub"></div>
+  </div>
+  <div class="tools">
+    <button onclick="window.print()" title="Print or save the current tab as PDF">Print / PDF</button>
+    <button onclick="exportCSV()" title="Download all scores as a CSV for Excel">Export CSV</button>
+    <button onclick="saveFile()" title="Download a backup of everything as a .json file">Save backup</button>
+    <button onclick="document.getElementById('fileIn').click()" title="Load a previously saved .json backup">Load backup</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden onchange="loadFile(event)">
+  </div>
+</header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<section class="sd-foot"><div><h2>Found some gaps?</h2><p>We run practical training in leadership, communication, personal effectiveness and digital skills, and can tailor it to your team. Book a free call to talk it through.</p></div><a href="https://switchdirection.co.uk/contact/">Book a free call</a></section>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLOURS = ['var(--l1)','var(--l2)','var(--l3)','var(--l4)'];
+const KEY = 'employeeSkillsMatrix.v1';
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function exampleData(){
+  const comps = [
+    ['Communication','Verbal communication','Speaks clearly and confidently; adapts style to the audience.'],
+    ['Communication','Written communication','Writes clear, accurate emails, reports and documents.'],
+    ['Communication','Active listening','Listens fully, asks questions and checks understanding.'],
+    ['Teamwork','Collaboration','Works well with others and shares knowledge and workload.'],
+    ['Teamwork','Conflict resolution','Handles disagreement calmly and finds workable solutions.'],
+    ['Leadership','Delegation','Allocates work appropriately and follows up.'],
+    ['Leadership','Coaching & developing others','Supports colleagues to learn and improve.'],
+    ['Leadership','Decision making','Makes timely, well-reasoned decisions.'],
+    ['Job knowledge','Role-specific technical knowledge','Understands the processes, products and systems of the role.'],
+    ['Job knowledge','Quality standards','Meets quality requirements and spots errors.'],
+    ['Job knowledge','Health & safety','Follows safe working practices and reports risks.'],
+    ['Digital skills','Microsoft 365 (Outlook, Teams, Excel)','Uses core office tools efficiently.'],
+    ['Digital skills','Data & reporting','Interprets and presents data accurately.'],
+    ['Digital skills','Use of AI tools','Uses approved AI tools safely and effectively.'],
+    ['Customer focus','Customer service','Understands and meets customer needs.'],
+    ['Personal effectiveness','Time management & planning','Prioritises and meets deadlines.'],
+    ['Personal effectiveness','Problem solving','Identifies root causes and proposes solutions.'],
+    ['Compliance','GDPR & data protection','Handles personal data in line with policy.']
+  ].map(([cat,name,desc]) => ({id:uid(),cat,name,desc}));
+  const ex = [[3,3,'Leads daily briefings confidently.',''],[2,3,'Reports need occasional correction.','Business writing course – Q1'],[3,3,'',''],[4,3,'Regularly supports other teams.','Buddy new starters'],[2,3,'Avoids difficult conversations.','Conflict workshop; practise with manager'],[2,3,'Tends to do tasks himself.','Agree delegation plan in 1:1'],[3,4,'','Mentoring programme'],[3,3,'',''],[4,4,'Go-to person for process questions.','Deliver induction sessions'],[3,3,'',''],[3,3,'IOSH certificate held.',''],[3,3,'',''],[1,3,'Not yet using Excel for reports.','Excel intro + Power BI basics'],[2,3,'Started using Copilot.','Everyday AI session'],[3,3,'',''],[2,3,'Some missed deadlines in Q3.','Use Outlook tasks / planner'],[3,3,'',''],[null,3,'','Complete GDPR e-learning']];
+  const scores = {};
+  comps.forEach((c,i) => { const [cur,tgt,ev,act] = ex[i]; scores[c.id] = {cur,tgt,ev,act,due: act ? '2027-03-31' : ''}; });
+  const emp1 = {id:uid(),name:'Alex Taylor (example)',title:'Team Leader',dept:'Operations',manager:'Jordan Smith',date:'2026-11-26',review:'2027-05-26',scores};
+  return {
+    org:{name:'Your Organisation Name',period:'2026/27'},
+    levels:[
+      {name:'Not Competent',desc:'Not yet able to perform to the required standard. Needs training and close supervision.'},
+      {name:'Showing Competence',desc:'Developing. Can perform with guidance and support, but not yet consistently.'},
+      {name:'Complete Competence',desc:'Fully competent. Performs consistently to the required standard without supervision.'},
+      {name:'Excelling (Train / Mentor)',desc:'Expert. Exceeds the standard and can train, coach or mentor others.'}
+    ],
+    competencies:comps,
+    employees:[emp1],
+    active:'help'
+  };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || exampleData(); } catch(e){ S = exampleData(); }
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
+function emp(id){ return S.employees.find(e=>e.id===id); }
+function sc(e,cid){ return e.scores[cid] || (e.scores[cid] = {cur:null,tgt:null,ev:'',act:'',due:''}); }
+const lvlLabel = n => `${S.levels[n-1].name} (${n})`;
+
+function render(){
+  document.getElementById('hdrTitle').textContent = 'Employee Skills Matrix – ' + (S.org.name || '');
+  document.getElementById('hdrSub').textContent = 'Assessment period: ' + (S.org.period || '');
+  document.title = 'Skills Matrix – ' + (S.org.name || '');
+  const tabs = [['help','How to use'],['team','Team summary'],...S.employees.map(e=>[e.id, e.name || 'Unnamed']),['setup','⚙ Setup']];
+  document.getElementById('tabs').innerHTML = tabs.map(([id,l]) =>
+      `<button class="${S.active===id?'active':''}" onclick="go('${id}')">${esc(l)}</button>`).join('') +
+      `<button class="add" onclick="addEmployee()">+ Add employee</button>`;
+  const v = document.getElementById('view');
+  if (S.active==='help') v.innerHTML = helpView();
+  else if (S.active==='team') v.innerHTML = teamView();
+  else if (S.active==='setup') v.innerHTML = setupView();
+  else if (emp(S.active)) v.innerHTML = empView(emp(S.active));
+  else { S.active='team'; return render(); }
+}
+function go(id){ S.active=id; save(); render(); window.scrollTo(0,0); }
+
+function legend(){
+  return `<div class="legend">${S.levels.map((l,i)=>`<span style="background:${COLOURS[i]}">${i+1} – ${esc(l.name)}</span>`).join('')}</div>`;
+}
+
+/* ---------- How to use ---------- */
+function helpView(){
+  return `<div class="card"><h2>How to use this skills matrix</h2>
+  <ol style="line-height:1.7;max-width:900px">
+    <li><b>Setup:</b> open <b>⚙ Setup</b> to add your organisation name, assessment period and your own list of competencies. You can rename the four levels too.</li>
+    <li><b>Add people:</b> click <b>+ Add employee</b> for each person and fill in their details.</li>
+    <li><b>Score:</b> on each person's tab, <b>click the cell under the level</b> they are at. The row fills in with the RAG colour. Click the same cell again to clear it.</li>
+    <li><b>Set a target</b> for each competency and record evidence and development actions. The gap and status work themselves out.</li>
+    <li><b>Team summary</b> shows everyone side by side, with team averages and who can train or mentor others.</li>
+    <li><b>Keep it safe:</b> your work saves automatically in this browser. Use <b>Save backup</b> to download a file you can keep, email or reload with <b>Load backup</b> on another computer. Use <b>Print / PDF</b> for a paper copy of any tab.</li>
+  </ol>
+  <h3 style="margin-top:18px">Competency levels</h3>
+  <table style="min-width:0;max-width:900px">${S.levels.map((l,i)=>`<tr><td style="background:${COLOURS[i]};font-weight:700;width:260px">${i+1} – ${esc(l.name)}</td><td>${esc(l.desc)}</td></tr>`).join('')}</table>
+  <p class="hint" style="margin-top:14px">The 'Alex Taylor (example)' person and the sample competencies are there to show how it works. Delete or edit them before using this with your own team.</p></div>`;
+}
+
+/* ---------- Employee ---------- */
+function stats(e){
+  const comps = S.competencies;
+  const counts=[0,0,0,0]; let sum=0,n=0,tg=0,met=0,below=0,both=0;
+  comps.forEach(c=>{ const s=sc(e,c.id);
+    if (s.cur){counts[s.cur-1]++; sum+=s.cur; n++;}
+    if (s.tgt) tg++;
+    if (s.cur && s.tgt){ both++; s.cur>=s.tgt ? met++ : below++; }
+  });
+  return {counts, avg:n?sum/n:null, n, tg, met, below, pct: both? Math.round(met/both*100):null};
+}
+function status(s){
+  if (!s.cur) return ['Not assessed','#eceff4'];
+  if (!s.tgt) return ['No target set','#eceff4'];
+  return s.cur>=s.tgt ? ['Target met','var(--l3)'] : ['Below target','var(--l2)'];
+}
+function empView(e){
+  const st = stats(e);
+  const field = (k,l,t='text') => `<label>${l}<input type="${t}" value="${esc(e[k])}" oninput="setEmp('${e.id}','${k}',this.value)"></label>`;
+  let rows='', lastCat=null;
+  S.competencies.forEach((c,i)=>{
+    const s = sc(e,c.id);
+    if (c.cat!==lastCat){ rows += `<tr class="cat-row"><td colspan="13">${esc(c.cat||'Uncategorised')}</td></tr>`; lastCat=c.cat; }
+    const lv = [1,2,3,4].map(L=>{
+      const filled = s.cur && L<=s.cur;
+      return `<td class="lvlcell" style="${filled?`background:${COLOURS[s.cur-1]}`:''}" title="Set to ${esc(lvlLabel(L))}" onclick="setScore('${e.id}','${c.id}',${L})">${s.cur===L?'●':''}</td>`;
+    }).join('');
+    const gap = (s.cur&&s.tgt) ? Math.max(0,s.tgt-s.cur) : '';
+    const gapBg = gap>=2?'var(--l1)':gap===1?'var(--l2)':'';
+    const [stTxt,stBg] = status(s);
+    rows += `<tr>
+      <td class="c muted">${i+1}</td>
+      <td title="${esc(c.desc)}"><b>${esc(c.name)}</b>${c.desc?`<div class="muted" style="font-size:11.5px">${esc(c.desc)}</div>`:''}</td>
+      ${lv}
+      <td class="score" style="${s.cur?`background:${COLOURS[s.cur-1]}`:''}">${s.cur||'–'}</td>
+      <td class="c"><select style="width:62px" onchange="setField('${e.id}','${c.id}','tgt',this.value?+this.value:null,true)"><option value="">–</option>${[1,2,3,4].map(L=>`<option ${s.tgt===L?'selected':''}>${L}</option>`).join('')}</select></td>
+      <td class="c" style="${gapBg?`background:${gapBg}`:''};font-weight:700">${gap}</td>
+      <td class="c"><span class="pill" style="background:${stBg}">${stTxt}</span></td>
+      <td><textarea rows="1" oninput="setField('${e.id}','${c.id}','ev',this.value)">${esc(s.ev)}</textarea></td>
+      <td><textarea rows="1" oninput="setField('${e.id}','${c.id}','act',this.value)">${esc(s.act)}</textarea></td>
+      <td><input type="date" value="${esc(s.due)}" onchange="setField('${e.id}','${c.id}','due',this.value)"></td>
+    </tr>`;
+  });
+  return `
+  <div class="row-actions no-print">
+    <button onclick="dupEmployee('${e.id}')">Duplicate (copy targets only)</button>
+    <button class="danger" onclick="delEmployee('${e.id}')">Delete this employee</button>
+  </div>
+  <div class="grid-top">
+    <div class="card details"><h3>Employee details</h3>
+      ${field('name','Employee name')}${field('title','Job title')}${field('dept','Department / team')}${field('manager','Line manager')}${field('date','Assessment date','date')}${field('review','Next review date','date')}
+    </div>
+    <div class="card"><h3>Competency profile</h3>
+      ${st.counts.map((c,i)=>`<div class="stat" style="background:${COLOURS[i]}"><span>${esc(S.levels[i].name)}</span><span>${c}</span></div>`).join('')}
+      <div class="stat"><span>Average score (1–4)</span><span>${st.avg?st.avg.toFixed(1):'–'}</span></div>
+    </div>
+    <div class="card"><h3>Progress to target</h3>
+      <div class="stat"><span>Competencies assessed</span><span>${st.n} / ${S.competencies.length}</span></div>
+      <div class="stat"><span>Targets set</span><span>${st.tg}</span></div>
+      <div class="stat" style="background:var(--l3)"><span>At or above target</span><span>${st.met}</span></div>
+      <div class="stat" style="background:var(--l2)"><span>Below target</span><span>${st.below}</span></div>
+      <div class="stat"><span>% meeting target</span><span>${st.pct===null?'–':st.pct+'%'}</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Competency assessment</h2>
+    <p class="hint no-print">Click the cell under the level this person is at. Click it again to clear.</p>
+    ${legend()}
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th style="min-width:230px">Competency</th>
+        ${S.levels.map((l,i)=>`<th class="lvl" style="background:${COLOURS[i]}">${esc(l.name)}<br>(${i+1})</th>`).join('')}
+        <th>Current<br>score</th><th>Target<br>score</th><th>Gap</th><th>Status</th><th style="min-width:170px">Evidence / comments</th><th style="min-width:170px">Development actions</th><th>Action due by</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="13" class="empty">No competencies yet. Add them in ⚙ Setup.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function setEmp(id,k,v){ emp(id)[k]=v; save(); if(k==='name'){ const b=[...document.querySelectorAll('nav button')].find(x=>x.classList.contains('active')); if(b) b.textContent=v||'Unnamed'; } }
+function setScore(eid,cid,L){ const s=sc(emp(eid),cid); s.cur = s.cur===L ? null : L; save(); keepScroll(render); }
+function setField(eid,cid,k,v,rerender){ sc(emp(eid),cid)[k]=v; save(); if(rerender) keepScroll(render); }
+function keepScroll(fn){ const y=window.scrollY; fn(); window.scrollTo(0,y); }
+function addEmployee(){
+  const e={id:uid(),name:'New employee',title:'',dept:'',manager:'',date:new Date().toISOString().slice(0,10),review:'',scores:{}};
+  S.employees.push(e); go(e.id); toast('Employee added – fill in their details');
+}
+function dupEmployee(id){
+  const src=emp(id), scores={};
+  Object.entries(src.scores).forEach(([k,v])=>scores[k]={cur:null,tgt:v.tgt,ev:'',act:'',due:''});
+  const e={id:uid(),name:'New employee',title:src.title,dept:src.dept,manager:src.manager,date:new Date().toISOString().slice(0,10),review:'',scores};
+  S.employees.push(e); go(e.id); toast('Copied role and targets to a new employee');
+}
+function delEmployee(id){
+  const e=emp(id); if(!confirm(`Delete ${e.name||'this employee'} and all their scores? This can't be undone (unless you have a backup).`)) return;
+  S.employees=S.employees.filter(x=>x.id!==id); go('team');
+}
+
+/* ---------- Team ---------- */
+function bandColour(v){ return v==null?'':v<1.5?COLOURS[0]:v<2.5?COLOURS[1]:v<3.5?COLOURS[2]:COLOURS[3]; }
+function teamView(){
+  const E=S.employees;
+  if(!E.length) return `<div class="card empty">No employees yet. Click <b>+ Add employee</b> to start.</div>`;
+  let rows='', lastCat=null;
+  S.competencies.forEach((c,i)=>{
+    if (c.cat!==lastCat){ rows+=`<tr class="cat-row"><td colspan="${E.length+5}">${esc(c.cat||'Uncategorised')}</td></tr>`; lastCat=c.cat; }
+    const vals=E.map(e=>sc(e,c.id).cur);
+    const got=vals.filter(Boolean); const avg=got.length?got.reduce((a,b)=>a+b,0)/got.length:null;
+    rows+=`<tr><td class="c muted">${i+1}</td><td><b>${esc(c.name)}</b></td>
+      ${vals.map(v=>`<td class="sc" style="${v?`background:${COLOURS[v-1]}`:''}">${v||''}</td>`).join('')}
+      <td class="sc" style="background:${bandColour(avg)}">${avg?avg.toFixed(1):'–'}</td>
+      <td class="sc">${vals.filter(v=>v===4).length}</td>
+      <td class="sc">${vals.filter(v=>v===1).length}</td></tr>`;
+  });
+  const empAvg=E.map(e=>stats(e).avg);
+  return `<div class="card"><h2>Team summary</h2>
+    <p class="hint">Current scores for everyone. Click a name to open their tab. Averages are banded: under 1.5 red · 1.5–2.4 amber · 2.5–3.4 green · 3.5+ light blue.</p>
+    ${legend()}
+    <div class="tbl-wrap"><table class="team" style="min-width:${400+E.length*95}px">
+      <thead><tr><th>#</th><th style="min-width:230px">Competency</th>
+        ${E.map(e=>`<th style="cursor:pointer" onclick="go('${e.id}')">${esc(e.name||'Unnamed')}${e.title?`<br><span style="font-weight:400;opacity:.8">${esc(e.title)}</span>`:''}</th>`).join('')}
+        <th>Team<br>average</th><th>Can train /<br>mentor (4)</th><th>Not<br>competent (1)</th></tr></thead>
+      <tbody>${rows}
+        <tr><td></td><td><b>Employee average</b></td>${empAvg.map(a=>`<td class="sc" style="background:${bandColour(a)}">${a?a.toFixed(1):'–'}</td>`).join('')}<td colspan="3"></td></tr>
+      </tbody></table></div></div>`;
+}
+
+/* ---------- Setup ---------- */
+function setupView(){
+  return `<div class="card"><h2>Organisation</h2>
+    <div class="details" style="max-width:560px">
+      <label>Organisation name<input type="text" value="${esc(S.org.name)}" oninput="S.org.name=this.value;save();document.getElementById('hdrTitle').textContent='Employee Skills Matrix – '+this.value"></label>
+      <label>Assessment period<input type="text" value="${esc(S.org.period)}" oninput="S.org.period=this.value;save();document.getElementById('hdrSub').textContent='Assessment period: '+this.value"></label>
+    </div></div>
+  <div class="card"><h2>Competency levels</h2>
+    <p class="hint">Rename the levels and describe what each looks like in your organisation. The scores 1–4 and their colours stay fixed.</p>
+    <table class="setup-tbl" style="min-width:0">
+      <thead><tr><th style="width:70px">Score</th><th style="width:280px">Level name</th><th>What it looks like</th></tr></thead>
+      <tbody>${S.levels.map((l,i)=>`<tr><td class="c" style="background:${COLOURS[i]};font-weight:700">${i+1}</td>
+        <td><input type="text" value="${esc(l.name)}" oninput="S.levels[${i}].name=this.value;save()"></td>
+        <td><textarea rows="2" oninput="S.levels[${i}].desc=this.value;save()">${esc(l.desc)}</textarea></td></tr>`).join('')}</tbody>
+    </table></div>
+  <div class="card"><h2>Competencies</h2>
+    <p class="hint">These appear on every employee's tab. Rows with the same category are grouped together. Use the arrows to reorder.</p>
+    <div class="tbl-wrap"><table class="setup-tbl" style="min-width:800px">
+      <thead><tr><th style="width:40px">#</th><th style="width:200px">Category</th><th style="width:280px">Competency</th><th>What good looks like</th><th style="width:120px"></th></tr></thead>
+      <tbody>${S.competencies.map((c,i)=>`<tr>
+        <td class="c muted">${i+1}</td>
+        <td><input type="text" list="cats" value="${esc(c.cat)}" oninput="S.competencies[${i}].cat=this.value;save()"></td>
+        <td><input type="text" value="${esc(c.name)}" oninput="S.competencies[${i}].name=this.value;save()"></td>
+        <td><textarea rows="1" oninput="S.competencies[${i}].desc=this.value;save()">${esc(c.desc)}</textarea></td>
+        <td class="c" style="white-space:nowrap"><button title="Move up" onclick="mv(${i},-1)">↑</button> <button title="Move down" onclick="mv(${i},1)">↓</button> <button class="danger" title="Delete" onclick="delComp(${i})">✕</button></td>
+      </tr>`).join('')}</tbody></table></div>
+    <datalist id="cats">${[...new Set(S.competencies.map(c=>c.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="row-actions" style="margin-top:12px"><button class="primary" onclick="addComp()">+ Add competency</button></div>
+  </div>
+  <div class="card no-print"><h2>Start again</h2>
+    <p class="hint">Make a backup first if you might want your current data again.</p>
+    <div class="row-actions">
+      <button onclick="clearPeople()">Remove all employees (keep setup)</button>
+      <button onclick="blankTemplate()">Blank template (no competencies or employees)</button>
+      <button class="danger" onclick="resetExample()">Reset to example data</button>
+    </div></div>`;
+}
+function addComp(){ const last=S.competencies[S.competencies.length-1]; S.competencies.push({id:uid(),cat:last?last.cat:'',name:'',desc:''}); save(); keepScroll(render); }
+function delComp(i){ const c=S.competencies[i]; if(!confirm(`Delete "${c.name||'this competency'}"? Any scores for it will be removed from every employee.`)) return; S.competencies.splice(i,1); S.employees.forEach(e=>delete e.scores[c.id]); save(); keepScroll(render); }
+function mv(i,d){ const j=i+d; if(j<0||j>=S.competencies.length) return; const a=S.competencies; [a[i],a[j]]=[a[j],a[i]]; save(); keepScroll(render); }
+function clearPeople(){ if(confirm('Remove every employee and their scores?')){ S.employees=[]; save(); render(); } }
+function blankTemplate(){ if(confirm('Clear all competencies and employees to start a blank template?')){ S.competencies=[]; S.employees=[]; S.org={name:'Your Organisation Name',period:''}; save(); render(); } }
+function resetExample(){ if(confirm('Replace everything with the example data?')){ S=exampleData(); S.active='setup'; save(); render(); } }
+
+/* ---------- Files ---------- */
+function download(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function slug(){ return (S.org.name||'skills-matrix').replace(/[^\w]+/g,'-').replace(/^-|-$/g,''); }
+function saveFile(){ download(`${slug()}-skills-matrix-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(S,null,2),'application/json'); toast('Backup downloaded'); }
+function loadFile(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.competencies||!d.employees||!d.levels) throw 0; S=d; S.active='team'; save(); render(); toast('Backup loaded'); }catch(e){ alert('That file is not a skills matrix backup.'); } };
+  r.readAsText(f); ev.target.value='';
+}
+function exportCSV(){
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=[['Employee','Job title','Department','Line manager','Assessment date','Category','Competency','Current score','Current level','Target score','Gap','Status','Evidence','Development actions','Action due by'].map(q).join(',')];
+  S.employees.forEach(e=>S.competencies.forEach(c=>{ const s=sc(e,c.id);
+    lines.push([e.name,e.title,e.dept,e.manager,e.date,c.cat,c.name,s.cur||'',s.cur?S.levels[s.cur-1].name:'',s.tgt||'',(s.cur&&s.tgt)?Math.max(0,s.tgt-s.cur):'',status(s)[0],s.ev,s.act,s.due].map(q).join(','));
+  }));
+  download(`${slug()}-skills-matrix.csv`,'﻿'+lines.join('\r\n'),'text/csv'); toast('CSV downloaded');
+}
+
+render();
+</script>
+</body>
+</html>
