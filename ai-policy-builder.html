@@ -51,6 +51,13 @@ textarea{min-height:70px;resize:vertical}
 .chip:hover{border-color:var(--purple)}
 .chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
 .chip.on:before{content:"\2713  "}
+.chip .x{display:inline-block;margin-left:8px;padding:0 4px;border-radius:50%;font-weight:700;opacity:.75}
+.chip .x:hover{opacity:1;background:rgba(255,255,255,.25)}
+.chip:not(.on) .x:hover{background:var(--lilac)}
+.chip.own{border-style:dashed}.chip.own.on{border-style:solid}
+.addown{display:flex;gap:8px;margin-top:14px}
+.addown input{flex:1}
+.addown .btn{flex:none}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{flex:1;min-width:120px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:600 14px 'DM Sans',sans-serif;color:var(--muted);cursor:pointer;text-align:left}
 .seg button small{display:block;font-weight:400;font-size:12px}
@@ -142,17 +149,20 @@ footer a{color:var(--purple);font-weight:600;text-decoration:none}
     <h2>4. What can it be used for?</h2>
     <p class="lead">Ticked uses are allowed. Unticked ones need a manager's approval first.</p>
     <div class="chips" id="uses"></div>
+    <div class="addown" data-for="uses"><input type="text" placeholder="Add your own use, e.g. Writing social media posts" aria-label="Add your own use, e.g. Writing social media posts"><button type="button" class="btn btn-ghost btn-sm">+ Add</button></div>
    </div>
 
    <div class="card">
     <h2>5. Information rules</h2>
     <p class="lead">Ticked items must never be put into an AI tool unless it is an approved tool that the business has confirmed is safe for that information.</p>
     <div class="chips" id="data"></div>
+    <div class="addown" data-for="data"><input type="text" placeholder="Add your own, e.g. Patient or pupil records" aria-label="Add your own, e.g. Patient or pupil records"><button type="button" class="btn btn-ghost btn-sm">+ Add</button></div>
    </div>
 
    <div class="card">
     <h2>6. Checking and honesty</h2>
     <div class="chips" id="checks"></div>
+    <div class="addown" data-for="checks"><input type="text" placeholder="Add your own rule, e.g. Keep a note of the prompts used for client work" aria-label="Add your own rule, e.g. Keep a note of the prompts used for client work"><button type="button" class="btn btn-ghost btn-sm">+ Add</button></div>
     <div class="field" style="margin-top:14px"><label for="extra">Anything else to add? <span class="hint">(optional, added as its own section)</span></label><textarea id="extra" data-k="extra"></textarea></div>
     <button class="btn btn-ghost btn-sm" type="button" onclick="resetAll()">Start again</button>
    </div>
@@ -211,16 +221,26 @@ var CHECKS=[
  ['training','Everyone using AI for work completes basic training first']];
 
 var S;
-function fresh(){return{f:{review:'12 months',accounts:'work'},stance:'controlled',tools:['Microsoft Copilot (work account)'],uses:['draft','summarise','ideas','research','excel'],data:DATA.map(function(d){return d[0]}),checks:['review','facts','decisions','incidents','training']}}
-function load(){try{var d=JSON.parse(localStorage.getItem(STORE)||'null');S=d||fresh()}catch(e){S=fresh()}}
+function fresh(){return{custom:{uses:[],data:[],checks:[]},f:{review:'12 months',accounts:'work'},stance:'controlled',tools:['Microsoft Copilot (work account)'],uses:['draft','summarise','ideas','research','excel'],data:DATA.map(function(d){return d[0]}),checks:['review','facts','decisions','incidents','training']}}
+function load(){try{var d=JSON.parse(localStorage.getItem(STORE)||'null');S=d||fresh()}catch(e){S=fresh()}S.custom=S.custom||{};['uses','data','checks'].forEach(function(k){S.custom[k]=S.custom[k]||[]})}
+var BASE={uses:USES,data:DATA,checks:CHECKS};
+// built-in items plus any the user has added themselves
+function list(k){return BASE[k].concat(S.custom[k].map(function(c){return [c.id,c.label]}))}
+function isOwn(k,v){return S.custom[k]&&S.custom[k].some(function(c){return c.id===v})}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-function chips(id,list,key){
+function chips(id,items,key){
  var el=document.getElementById(id);
- el.innerHTML=list.map(function(it,i){var v=Array.isArray(it)?it[0]:it,l=Array.isArray(it)?it[1]:it;return '<button type="button" class="chip'+(S[key].indexOf(v)>-1?' on':'')+'" data-i="'+i+'">'+esc(l)+'</button>'}).join('');
- el.onclick=function(e){var b=e.target.closest('.chip');if(!b)return;var it=list[+b.dataset.i],v=Array.isArray(it)?it[0]:it;var at=S[key].indexOf(v);if(at>-1)S[key].splice(at,1);else S[key].push(v);b.classList.toggle('on');save();render()};
+ el.innerHTML=items.map(function(it,i){var v=Array.isArray(it)?it[0]:it,l=Array.isArray(it)?it[1]:it,own=isOwn(key,v);return '<button type="button" class="chip'+(own?' own':'')+(S[key].indexOf(v)>-1?' on':'')+'" data-i="'+i+'">'+esc(l)+(own?'<span class="x" title="Remove" aria-label="Remove">&times;</span>':'')+'</button>'}).join('');
+ el.onclick=function(e){var b=e.target.closest('.chip');if(!b)return;var it=items[+b.dataset.i],v=Array.isArray(it)?it[0]:it;
+  if(e.target.classList.contains('x')){S.custom[key]=S.custom[key].filter(function(c){return c.id!==v});var j=S[key].indexOf(v);if(j>-1)S[key].splice(j,1);save();chips(id,list(key),key);render();return}
+  var at=S[key].indexOf(v);if(at>-1)S[key].splice(at,1);else S[key].push(v);b.classList.toggle('on');save();render()};
 }
+function addOwn(box){var k=box.dataset.for,inp=box.querySelector('input'),t=inp.value.trim();if(!t)return;
+ var id='own-'+Date.now();S.custom[k].push({id:id,label:t});S[k].push(id);inp.value='';save();chips(k,list(k),k);render();inp.focus()}
+document.addEventListener('click',function(e){var b=e.target.closest('.addown button');if(b)addOwn(b.parentNode)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addown')){e.preventDefault();addOwn(e.target.closest('.addown'))}});
 function seg(){var el=document.getElementById('stance');[].forEach.call(el.children,function(b){b.classList.toggle('on',b.dataset.v===S.stance)});el.onclick=function(e){var b=e.target.closest('button');if(!b)return;S.stance=b.dataset.v;seg();save();render()}}
 
 function v(k,fallback){var x=(S.f[k]||'').trim();return x?esc(x):'<span class="ph">'+fallback+'</span>'}
@@ -229,9 +249,9 @@ function render(){
  var today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
  var tools=S.tools.slice();(S.f.otherTools||'').split(',').forEach(function(t){t=t.trim();if(t)tools.push(t)});
  var stanceText={encourage:'We encourage everyone to use approved AI tools to work more effectively, as long as they follow this policy.',controlled:'Staff may use approved AI tools for the approved purposes set out below. Anything else needs a manager\'s approval first.',cautious:'For now, staff must get approval from their manager before using AI tools for work, and must follow this policy whenever they do.'}[S.stance];
- var allowed=USES.filter(function(u){return S.uses.indexOf(u[0])>-1}),approval=USES.filter(function(u){return S.uses.indexOf(u[0])<0});
- var data=DATA.filter(function(d){return S.data.indexOf(d[0])>-1});
- var checks=CHECKS.filter(function(c){return S.checks.indexOf(c[0])>-1});
+ var allowed=list('uses').filter(function(u){return S.uses.indexOf(u[0])>-1}),approval=list('uses').filter(function(u){return S.uses.indexOf(u[0])<0});
+ var data=list('data').filter(function(d){return S.data.indexOf(d[0])>-1});
+ var checks=list('checks').filter(function(c){return S.checks.indexOf(c[0])>-1});
  var n=0;function h(t){n++;return '<h2>'+n+'. '+t+'</h2>'}
  var o='<h1>AI Use Policy</h1><div class="meta"><b>'+org+'</b> · Owner: '+owner+' · Effective from '+today+' · Review every '+esc(S.f.review||'12 months')+'</div>';
  o+=h('Why we have this policy')+'<p>AI tools can save time and help us do better work. They can also get things wrong, and they can put information at risk if they are used carelessly. This policy explains how everyone at '+org+' should use AI tools at work so we get the benefits safely.</p>';
@@ -239,9 +259,9 @@ function render(){
  o+=h('Our approach')+'<p>'+stanceText+'</p>';
  o+=h('Approved tools')+(tools.length?'<ul>'+tools.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'<p><span class="ph">[List approved tools]</span></p>')+
   '<p>'+(S.f.accounts==='work'?'Only use these tools through work accounts provided by '+org+'. Never use a personal account for work tasks.':'Use work accounts wherever '+org+' provides them.')+' Ask '+contact+' before using any other AI tool, including new AI features that appear in software we already use.</p>';
- o+=h('What AI can be used for')+'<table><tr><th>Allowed</th><th>Needs manager approval first</th></tr><tr><td>'+(allowed.length?'<ul>'+allowed.map(function(u){return '<li>'+u[1]+'</li>'}).join('')+'</ul>':'None selected')+'</td><td>'+(approval.length?'<ul>'+approval.map(function(u){return '<li>'+u[1]+'</li>'}).join('')+'</ul>':'None')+'</td></tr></table>';
- o+=h('Protecting information')+'<p>Never put the following into an AI tool unless '+org+' has confirmed that the specific tool is approved for that type of information:</p>'+(data.length?'<ul>'+data.map(function(d){return '<li>'+d[1]+'</li>'}).join('')+'</ul>':'<p><span class="ph">[List information that must not be shared]</span></p>')+'<p>If you are not sure, leave it out or ask '+contact+' first. Remove names and identifying details where you can.</p>';
- if(checks.length)o+=h('Checking the output and being honest')+'<ul>'+checks.map(function(c){return '<li>'+c[1]+'</li>'}).join('')+'</ul>';
+ o+=h('What AI can be used for')+'<table><tr><th>Allowed</th><th>Needs manager approval first</th></tr><tr><td>'+(allowed.length?'<ul>'+allowed.map(function(u){return '<li>'+esc(u[1])+'</li>'}).join('')+'</ul>':'None selected')+'</td><td>'+(approval.length?'<ul>'+approval.map(function(u){return '<li>'+esc(u[1])+'</li>'}).join('')+'</ul>':'None')+'</td></tr></table>';
+ o+=h('Protecting information')+'<p>Never put the following into an AI tool unless '+org+' has confirmed that the specific tool is approved for that type of information:</p>'+(data.length?'<ul>'+data.map(function(d){return '<li>'+esc(d[1])+'</li>'}).join('')+'</ul>':'<p><span class="ph">[List information that must not be shared]</span></p>')+'<p>If you are not sure, leave it out or ask '+contact+' first. Remove names and identifying details where you can.</p>';
+ if(checks.length)o+=h('Checking the output and being honest')+'<ul>'+checks.map(function(c){return '<li>'+esc(c[1])+'</li>'}).join('')+'</ul>';
  o+=h('Responsibility')+'<p>You remain responsible for any work you produce with the help of AI. Using AI is never an excuse for mistakes, unfair treatment or breaking the rules.</p>';
  if((S.f.extra||'').trim())o+=h('Additional rules')+'<p>'+esc(S.f.extra).replace(/\n/g,'<br>')+'</p>';
  o+=h('Breaking this policy')+'<p>Not following this policy may lead to action under our usual disciplinary procedures. If something goes wrong, report it straight away to '+contact+'. Reporting early helps us put things right.</p>';
@@ -257,7 +277,7 @@ document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.d
 document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.k;if(k){S.f[k]=e.target.value;save();render()}});
 function init(){
  document.querySelectorAll('[data-k]').forEach(function(el){if(S.f[el.dataset.k]!=null)el.value=S.f[el.dataset.k];else if(el.tagName!=='SELECT')el.value=''});
- seg();chips('tools',TOOLS,'tools');chips('uses',USES,'uses');chips('data',DATA,'data');chips('checks',CHECKS,'checks');render();
+ seg();chips('tools',TOOLS,'tools');chips('uses',list('uses'),'uses');chips('data',list('data'),'data');chips('checks',list('checks'),'checks');render();
 }
 load();init();
 </script>
